@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Full Adder Calculator | Digital Electronics & Data Structures</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #0f172a;
+        }
+
+        header p {
+            color: #475569;
+            margin-top: 6px;
+            font-size: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 750px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        /* Inputs */
+        .inputs-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .input-box h3 {
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        .toggle-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .bit-btn {
+            width: 44px;
+            height: 44px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #334155;
+            transition: 0.15s;
+        }
+
+        .bit-btn.active {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-warn {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .btn-warn:hover {
+            background: #fde68a;
+        }
+
+        /* Outputs */
+        .outputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .out-card {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .out-card.carry {
+            background: #f5f3ff;
+            border-color: #ddd6fe;
+        }
+
+        .out-card span {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 0.5px;
+        }
+
+        .out-val {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1d4ed8;
+            margin-top: 4px;
+        }
+
+        .out-card.carry .out-val {
+            color: #6d28d9;
+        }
+
+        /* Steps */
+        .steps-box {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .steps-box p {
+            margin-bottom: 4px;
+        }
+
+        /* Stack History */
+        .stack-info {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .stack-list {
+            list-style: none;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 8px;
+        }
+
+        .stack-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stack-item:last-child {
+            border-color: #2563eb;
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: #2563eb;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Truth Table */
+        .table-card {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        tr.highlight {
+            background: #dbeafe;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Full Adder Calculator</h1>
+            <p>Digital Electronics & Data Structures (Array, Object & LIFO Stack Implementation)</p>
+        </header>
+
+        <div class="grid">
+            <!-- Left Card: Calculator -->
+            <div class="card">
+                <h2>1. Binary Inputs & Logic Evaluation</h2>
+                <div class="inputs-row">
+                    <div class="input-box">
+                        <h3>Input A (Index 0)</h3>
+                        <div class="toggle-group">
+                            <button class="bit-btn active" id="A0" onclick="setInput(0, 0)">0</button>
+                            <button class="bit-btn" id="A1" onclick="setInput(0, 1)">1</button>
+                        </div>
+                    </div>
+                    <div class="input-box">
+                        <h3>Input B (Index 1)</h3>
+                        <div class="toggle-group">
+                            <button class="bit-btn active" id="B0" onclick="setInput(1, 0)">0</button>
+                            <button class="bit-btn" id="B1" onclick="setInput(1, 1)">1</button>
+                        </div>
+                    </div>
+                    <div class="input-box">
+                        <h3>Carry In (Index 2)</h3>
+                        <div class="toggle-group">
+                            <button class="bit-btn active" id="C0" onclick="setInput(2, 0)">0</button>
+                            <button class="bit-btn" id="C1" onclick="setInput(2, 1)">1</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="calculate()">Calculate & Push</button>
+                    <button class="btn btn-warn" onclick="undoLast()">Undo Last (Pop)</button>
+                    <button class="btn btn-secondary" onclick="resetAll()">Reset</button>
+                </div>
+
+                <div class="outputs">
+                    <div class="out-card">
+                        <span>SUM (A &oplus; B &oplus; Cin)</span>
+                        <div class="out-val" id="sumVal">0</div>
+                    </div>
+                    <div class="out-card carry">
+                        <span>CARRY OUT (Cout)</span>
+                        <div class="out-val" id="coutVal">0</div>
+                    </div>
+                </div>
+
+                <div class="steps-box" id="stepsBox">
+                    <p><strong>Boolean Steps:</strong> Click <b>Calculate & Push</b> to evaluate.</p>
+                </div>
+            </div>
+
+            <!-- Right Card: Data Structure Visualization -->
+            <div class="card">
+                <h2>2. Calculation History (LIFO Stack)</h2>
+                <p class="stack-info">
+                    Current Input Array: <strong id="arrayView">[0, 0, 0]</strong><br />
+                    Stack Size: <strong id="stackSize">0</strong>
+                </p>
+                <ul class="stack-list" id="stackList">
+                    <li class="stack-item" style="color:#64748b; border-style:dashed;">Stack is empty. Click Calculate
+                        to push().</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Bottom Card: Truth Table -->
+        <div class="card table-card">
+            <h2>3. Full Adder Truth Table (Active Row Highlighted)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>A</th>
+                        <th>B</th>
+                        <th>Cin</th>
+                        <th>Sum</th>
+                        <th>Cout</th>
+                    </tr>
+                </thead>
+                <tbody id="truthBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // DATA STRUCTURE 1: Array to store the 3 binary inputs [A, B, Cin]
+        let inputArray = [0, 0, 0];
+
+        // DATA STRUCTURE 2: Stack (LIFO) to store history of calculation objects
+        let historyStack = [];
+
+        const names = ["A", "B", "C"];
+
+        // Update Array at specific index when user clicks 0 or 1
+        function setInput(index, value) {
+            inputArray[index] = value;
+            const prefix = names[index];
+            document.getElementById(prefix + value).classList.add("active");
+            document.getElementById(prefix + (1 - value)).classList.remove("active");
+            document.getElementById("arrayView").textContent = JSON.stringify(inputArray);
+            renderTruthTable();
+        }
+
+        // Perform Full Adder Boolean Logic and PUSH Object onto Stack
+        function calculate() {
+            const A = inputArray[0];
+            const B = inputArray[1];
+            const Cin = inputArray[2];
+
+            // Full Adder Equations
+            const Sum = A ^ B ^ Cin;
+            const Cout = (A & B) | (A & Cin) | (B & Cin);
+
+            // DATA STRUCTURE 3: Object storing inputs and outputs
+            const resultObj = { A, B, Cin, Sum, Cout };
+
+            // Push object onto top of Stack
+            historyStack.push(resultObj);
+
+            updateDisplay(resultObj);
+            renderStack();
+            renderTruthTable();
+        }
+
+        // POP the most recent calculation from the Stack
+        function undoLast() {
+            if (historyStack.length === 0) {
+                alert("Stack Underflow! No previous calculations to pop.");
+                return;
+            }
+            historyStack.pop(); // Remove top item
+            renderStack();
+
+            if (historyStack.length > 0) {
+                const top = historyStack[historyStack.length - 1];
+                setInput(0, top.A);
+                setInput(1, top.B);
+                setInput(2, top.Cin);
+                updateDisplay(top);
+            } else {
+                resetInputsOnly();
+            }
+        }
+
+        function updateDisplay(obj) {
+            document.getElementById("sumVal").textContent = obj.Sum;
+            document.getElementById("coutVal").textContent = obj.Cout;
+            document.getElementById("stepsBox").innerHTML = `
+        <p><strong>Step 1 (Sum):</strong> ${obj.A} &oplus; ${obj.B} &oplus; ${obj.Cin} = <b>${obj.Sum}</b></p>
+        <p><strong>Step 2 (Carry Out):</strong> (${obj.A}&middot;${obj.B}) + (${obj.A}&middot;${obj.Cin}) + (${obj.B}&middot;${obj.Cin}) = <b>${obj.Cout}</b></p>
+        <p><strong>Result Object Pushed:</strong> { A:${obj.A}, B:${obj.B}, Cin:${obj.Cin}, Sum:${obj.Sum}, Cout:${obj.Cout} }</p>
+      `;
+        }
+
+        function renderStack() {
+            const list = document.getElementById("stackList");
+            document.getElementById("stackSize").textContent = historyStack.length;
+            if (historyStack.length === 0) {
+                list.innerHTML = `<li class="stack-item" style="color:#64748b; border-style:dashed;">Stack is empty. Click Calculate to push().</li>`;
+                return;
+            }
+            list.innerHTML = historyStack.map((item, idx) => `
+        <li class="stack-item">
+          <span>Inputs: (${item.A}, ${item.B}, ${item.Cin}) &rarr; Sum: <b>${item.Sum}</b>, Cout: <b>${item.Cout}</b></span>
+          ${idx === historyStack.length - 1 ? '<span class="badge">TOP</span>' : ''}
+        </li>
+      `).join("");
+        }
+
+        function renderTruthTable() {
+            const tbody = document.getElementById("truthBody");
+            let rows = "";
+            for (let i = 0; i < 8; i++) {
+                const a = (i >> 2) & 1;
+                const b = (i >> 1) & 1;
+                const c = i & 1;
+                const s = a ^ b ^ c;
+                const co = (a & b) | (a & c) | (b & c);
+                const isMatch = (a === inputArray[0] && b === inputArray[1] && c === inputArray[2]);
+                rows += `<tr class="${isMatch ? 'highlight' : ''}">
+          <td>${a}</td><td>${b}</td><td>${c}</td><td>${s}</td><td>${co}</td>
+        </tr>`;
+            }
+            tbody.innerHTML = rows;
+        }
+
+        function resetInputsOnly() {
+            setInput(0, 0); setInput(1, 0); setInput(2, 0);
+            document.getElementById("sumVal").textContent = "0";
+            document.getElementById("coutVal").textContent = "0";
+            document.getElementById("stepsBox").innerHTML = `<p><strong>Boolean Steps:</strong> Inputs reset to 0.</p>`;
+        }
+
+        function resetAll() {
+            historyStack = [];
+            renderStack();
+            resetInputsOnly();
+        }
+
+        // Initialize truth table on load
+        renderTruthTable();
+    </script>
+</body>
+
+</html>
